@@ -17,9 +17,15 @@ import {
 import { StaffCarousel } from '@/components/StaffCarousel';
 
 const destinations = [
-  { name: 'Tokyo', jp: '東京', available: true, image: 'https://images.pexels.com/photos/13598685/pexels-photo-13598685.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { name: 'Sapporo', jp: '札幌', available: true, image: 'https://images.pexels.com/photos/36464854/pexels-photo-36464854.jpeg?auto=compress&cs=tinysrgb&w=800' },
   { name: 'Kyoto', jp: '京都', available: false, image: 'https://images.pexels.com/photos/1673978/pexels-photo-1673978.jpeg?auto=compress&cs=tinysrgb&w=800' },
-  { name: 'Kyushu', jp: '九州', available: false, image: 'https://images.pexels.com/photos/37585695/pexels-photo-37585695.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { name: 'Tokyo', jp: '東京', available: false, image: 'https://images.pexels.com/photos/13598678/pexels-photo-13598678.jpeg?auto=compress&cs=tinysrgb&w=800' },
+];
+
+const specialTemplates = [
+  { id: 'cinematic', title: 'Cinematic Japan', description: 'Slow motion, warm film tones, and sweeping moments for a movie-like travel story.', color: 'from-amber-500 via-coral-500 to-ink-900' },
+  { id: 'social', title: 'Social Energy', description: 'Fast cuts, bold captions, and upbeat rhythm made for sharing your trip online.', color: 'from-teal-400 via-sky-500 to-ink-900' },
+  { id: 'minimal', title: 'Quiet Journal', description: 'Soft transitions, natural sound, and calm pacing for an intimate travel diary.', color: 'from-stone-300 via-teal-700 to-ink-900' },
 ];
 
 const videoFormats = [
@@ -39,10 +45,11 @@ type ReserveProps = { onStaffSelect: (id: string) => void };
 
 export function Reserve({ onStaffSelect }: ReserveProps) {
   const [step, setStep] = useState(1);
-  const [destination, setDestination] = useState('Tokyo');
+  const [destination, setDestination] = useState('Sapporo');
   const [guideDays, setGuideDays] = useState(1);
   const [photographer, setPhotographer] = useState(false);
   const [editing, setEditing] = useState<'base' | 'special'>('base');
+  const [selectedTemplate, setSelectedTemplate] = useState('cinematic');
   const [quantities, setQuantities] = useState<Quantities>(initialQuantities);
   const [submitted, setSubmitted] = useState(false);
 
@@ -85,6 +92,14 @@ export function Reserve({ onStaffSelect }: ReserveProps) {
           <p className="mt-5 leading-relaxed text-ink-600">日本を旅するあなたへ。ガイド、撮影、動画編集を必要な分だけ選んで、まずは目安のお見積もりを作れます。</p>
         </div>
 
+        <div className="reveal mx-auto mt-12 grid max-w-5xl gap-4 md:grid-cols-3">
+          {[
+            { icon: <UserRound className="h-5 w-5" />, title: 'A local point of view', text: 'A friendly guide helps you see Japan beyond the usual checklist.' },
+            { icon: <Camera className="h-5 w-5" />, title: 'Memories, not homework', text: 'Add a photographer so you can stay present while your day is captured.' },
+            { icon: <Film className="h-5 w-5" />, title: 'Your story, edited', text: 'Choose a ready-made mood or request a special design for your final video.' },
+          ].map((item) => <div key={item.title} className="rounded-2xl bg-white/75 p-5 ring-1 ring-ink-200/70 backdrop-blur"><span className="grid h-10 w-10 place-items-center rounded-xl bg-teal-100 text-teal-700">{item.icon}</span><h3 className="mt-4 font-display text-lg font-black text-ink-900">{item.title}</h3><p className="mt-2 text-sm leading-relaxed text-ink-600">{item.text}</p></div>)}
+        </div>
+
         <div className="reveal mx-auto mt-10 flex max-w-2xl items-center justify-between gap-2 rounded-2xl bg-white p-2 shadow-soft ring-1 ring-ink-200/70">
           {['Trip & guide', 'Photo & style', 'Video quantity', 'Your quote'].map((label, index) => {
             const number = index + 1;
@@ -95,7 +110,7 @@ export function Reserve({ onStaffSelect }: ReserveProps) {
         <div className="mx-auto mt-8 max-w-4xl rounded-3xl bg-white p-6 shadow-card ring-1 ring-ink-200/60 sm:p-10">
           {submitted ? <Success onStaffSelect={onStaffSelect} /> : <>
             {step === 1 && <StepOne destination={destination} setDestination={setDestination} guideDays={guideDays} setGuideDays={setGuideDays} photographer={photographer} setPhotographer={setPhotographer} />}
-            {step === 2 && <StepTwo editing={editing} setEditing={setEditing} />}
+            {step === 2 && <StepTwo editing={editing} setEditing={setEditing} selectedTemplate={selectedTemplate} setSelectedTemplate={setSelectedTemplate} />}
             {step === 3 && <StepThree quantities={quantities} updateQuantity={updateQuantity} videoCount={videoCount} discount={discount} />}
             {step === 4 && <Quote destination={destination} guideDays={guideDays} photographer={photographer} editing={editing} quoteLines={quoteLines} quantities={quantities} guideTotal={guideTotal} photographerTotal={photographerTotal} specialTotal={specialTotal} videoTotal={videoTotal} discount={discount} total={total} onSubmit={() => setSubmitted(true)} />}
             <div className="mt-9 flex items-center justify-between border-t border-ink-200 pt-6">
@@ -118,8 +133,16 @@ function StepOne({ destination, setDestination, guideDays, setGuideDays, photogr
   </div>;
 }
 
-function StepTwo({ editing, setEditing }: { editing: 'base' | 'special'; setEditing: (value: 'base' | 'special') => void }) {
-  return <div><StepHeading eyebrow="Step 2 · Photo & style" title="How should your video feel?" description="Choose one of our proven editing styles, or request a special design inspired by a video you love." /><div className="mt-9 grid gap-4 sm:grid-cols-2"><button type="button" onClick={() => setEditing('base')} className={`rounded-2xl p-6 text-left transition ${editing === 'base' ? 'bg-teal-900 text-white ring-2 ring-teal-500' : 'bg-ink-50 text-ink-900 ring-1 ring-ink-200 hover:bg-teal-50'}`}><div className="flex items-center justify-between"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-500 text-white"><Film className="h-6 w-6" /></span>{editing === 'base' && <CheckCircle2 className="h-6 w-6 text-teal-300" />}</div><h3 className="mt-6 font-display text-xl font-black">Base templates</h3><p className={`mt-2 text-sm leading-relaxed ${editing === 'base' ? 'text-white/70' : 'text-ink-500'}`}>Our signature styles, designed for beautiful travel stories. Pick a mood later with your creator.</p><p className={`mt-5 text-sm font-bold ${editing === 'base' ? 'text-teal-200' : 'text-teal-700'}`}>Included in video editing</p></button><button type="button" onClick={() => setEditing('special')} className={`rounded-2xl p-6 text-left transition ${editing === 'special' ? 'bg-coral-600 text-white ring-2 ring-coral-400' : 'bg-ink-50 text-ink-900 ring-1 ring-ink-200 hover:bg-coral-50'}`}><div className="flex items-center justify-between"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-coral-400 text-white"><Sparkles className="h-6 w-6" /></span>{editing === 'special' && <CheckCircle2 className="h-6 w-6 text-coral-200" />}</div><h3 className="mt-6 font-display text-xl font-black">Special design <span className="text-sm font-bold">+¥3,000</span></h3><p className={`mt-2 text-sm leading-relaxed ${editing === 'special' ? 'text-white/75' : 'text-ink-500'}`}>Have a reference video, exact mood, or creative direction? We will shape the edit around your idea.</p><p className={`mt-5 text-sm font-bold ${editing === 'special' ? 'text-white' : 'text-coral-600'}`}>Best for a one-of-a-kind story</p></button></div><div className="mt-7 flex items-start gap-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900"><CircleHelp className="mt-0.5 h-5 w-5 shrink-0" /><p><strong>Not sure yet?</strong> Choose Base templates. Your creator will help you choose a visual direction after booking.</p></div></div>;
+function StepTwo({ editing, setEditing, selectedTemplate, setSelectedTemplate }: { editing: 'base' | 'special'; setEditing: (value: 'base' | 'special') => void; selectedTemplate: string; setSelectedTemplate: (value: string) => void }) {
+  return <div>
+    <StepHeading eyebrow="Step 2 · Photo & style" title="How should your video feel?" description="Choose one of our proven editing styles, or request a special design inspired by a video you love." />
+    <div className="mt-9 grid gap-4 sm:grid-cols-2">
+      <button type="button" onClick={() => setEditing('base')} className={`rounded-2xl p-6 text-left transition ${editing === 'base' ? 'bg-teal-900 text-white ring-2 ring-teal-500' : 'bg-ink-50 text-ink-900 ring-1 ring-ink-200 hover:bg-teal-50'}`}><div className="flex items-center justify-between"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-500 text-white"><Film className="h-6 w-6" /></span>{editing === 'base' && <CheckCircle2 className="h-6 w-6 text-teal-300" />}</div><h3 className="mt-6 font-display text-xl font-black">Base templates</h3><p className={`mt-2 text-sm leading-relaxed ${editing === 'base' ? 'text-white/70' : 'text-ink-500'}`}>Our signature styles, designed for beautiful travel stories. Pick a mood later with your creator.</p><p className={`mt-5 text-sm font-bold ${editing === 'base' ? 'text-teal-200' : 'text-teal-700'}`}>Included in video editing</p></button>
+      <button type="button" onClick={() => setEditing('special')} className={`rounded-2xl p-6 text-left transition ${editing === 'special' ? 'bg-coral-600 text-white ring-2 ring-coral-400' : 'bg-ink-50 text-ink-900 ring-1 ring-ink-200 hover:bg-coral-50'}`}><div className="flex items-center justify-between"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-coral-400 text-white"><Sparkles className="h-6 w-6" /></span>{editing === 'special' && <CheckCircle2 className="h-6 w-6 text-coral-200" />}</div><h3 className="mt-6 font-display text-xl font-black">Special design <span className="text-sm font-bold">+¥3,000</span></h3><p className={`mt-2 text-sm leading-relaxed ${editing === 'special' ? 'text-white/75' : 'text-ink-500'}`}>Have a reference video, exact mood, or creative direction? We will shape the edit around your idea.</p><p className={`mt-5 text-sm font-bold ${editing === 'special' ? 'text-white' : 'text-coral-600'}`}>Best for a one-of-a-kind story</p></button>
+    </div>
+    {editing === 'special' && <div className="mt-8 rounded-2xl border border-coral-200 bg-coral-50/60 p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-coral-700">Special design mood</p><h4 className="mt-1 font-display text-xl font-black text-ink-900">Choose a starting template</h4></div><Sparkles className="h-6 w-6 text-coral-500" /></div><div className="mt-5 grid gap-3 md:grid-cols-3">{specialTemplates.map((template) => <button key={template.id} type="button" onClick={() => setSelectedTemplate(template.id)} className={`overflow-hidden rounded-2xl bg-white text-left ring-1 transition hover:-translate-y-0.5 ${selectedTemplate === template.id ? 'ring-2 ring-coral-500' : 'ring-ink-200'}`}><div className={`relative h-24 bg-gradient-to-br ${template.color}`}><div className="absolute inset-0 film-grain opacity-20" />{selectedTemplate === template.id && <span className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-white text-coral-600"><Check className="h-4 w-4" /></span>}</div><div className="p-3"><p className="font-bold text-ink-900">{template.title}</p><p className="mt-1 text-xs leading-relaxed text-ink-500">{template.description}</p></div></button>)}</div><p className="mt-4 text-xs text-coral-800">This is your starting direction. You can still share a reference video or refine the mood with your creator.</p></div>}
+    <div className="mt-7 flex items-start gap-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900"><CircleHelp className="mt-0.5 h-5 w-5 shrink-0" /><p><strong>Not sure yet?</strong> Choose Base templates. Your creator will help you choose a visual direction after booking.</p></div>
+  </div>;
 }
 
 function StepThree({ quantities, updateQuantity, videoCount, discount }: { quantities: Quantities; updateQuantity: (id: string, amount: number) => void; videoCount: number; discount: number }) {
