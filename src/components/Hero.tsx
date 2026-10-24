@@ -38,7 +38,7 @@ export function Hero() {
         <div className="max-w-3xl">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-white ring-1 ring-white/25 backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-coral-400" />
-            現地スタッフ同行型 Vlog サービス
+            Japan travel support for locals & visitors
           </span>
 
           <h1 className="mt-6 font-display text-4xl font-black leading-[1.18] text-white text-balance sm:text-6xl lg:text-7xl">
@@ -48,9 +48,9 @@ export function Hero() {
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
-            現地のスタッフがご案内も撮影も担当。
-            一人旅の自由をそのままに、帰宅後にはプロが編集した
-            あなただけの Vlog をお届けします。
+            日本を旅する人のための、ガイド・撮影・編集サービス。
+            日本人にも、海外から来る旅行者にも、現地スタッフが自然な会話と一緒に
+            あなただけの旅の映像を届けます。
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -58,7 +58,7 @@ export function Hero() {
               href="#reserve"
               className="group inline-flex items-center justify-center gap-2 rounded-full bg-coral-500 px-7 py-4 text-base font-bold text-white shadow-glow transition-all hover:-translate-y-1 hover:bg-coral-600"
             >
-              旅を予約する
+              Plan your Japan trip
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
             </a>
             <a
